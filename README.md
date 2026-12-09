@@ -2,12 +2,29 @@
 
 Stops ASKA's renderer from culling shadows and geometry it should keep.
 
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE) [![Release](https://img.shields.io/github/v/release/TekWytch/aska-culling-fix?color=2f855a&label=release)](https://github.com/TekWytch/aska-culling-fix/releases)
+
+> **Status:** 0.1.10 — verified against ASKA 1.0.x. Feature-complete: it does one thing at
+> load and needs nothing after install.
+
 Two symptoms, one cause:
 
 - **Shadows snap on and off while you rotate the camera in place.** Large ground and canopy
   shadows blink out and come back, with no movement to explain it.
 - **The world behind you disappears.** With a freecam, everything the player isn't facing is
   missing — empty terrain, no forest.
+
+## What it does
+
+The batched-vegetation system builds its shadow-caster list from the camera's view frustum
+extended by a short distance — ASKA's own per-asset values are only **2–30 m**. Any tree or
+rock that leaves the frame loses its shadow entirely, so rotating on the spot is enough to
+make shadows pop. Separately, the culling viewpoint is owned by `SSSGame.WorldManager` and
+re-asserted every frame, so a detached camera looks from somewhere the culler isn't
+rendering from.
+
+This plugin extends the batcher's shadow-caster range to **300 m** and points the culling
+viewpoint at the camera that is actually rendering.
 
 ## Requirements
 
@@ -26,18 +43,6 @@ Two symptoms, one cause:
    normally don't need to open it.
 
 To uninstall, delete the DLL. Nothing is written to your save.
-
-## What it does
-
-The batched-vegetation system builds its shadow-caster list from the camera's view frustum
-extended by a short distance — ASKA's own per-asset values are only **2–30 m**. Any tree or
-rock that leaves the frame loses its shadow entirely, so rotating on the spot is enough to
-make shadows pop. Separately, the culling viewpoint is owned by `SSSGame.WorldManager` and
-re-asserted every frame, so a detached camera looks from somewhere the culler isn't
-rendering from.
-
-This plugin extends the batcher's shadow-caster range to **300 m** and points the culling
-viewpoint at the camera that is actually rendering.
 
 ## Configuration
 
@@ -125,11 +130,13 @@ Note that `SandSailorStudio.Culling.*` lives in `SandSailorStudio.dll`, **not**
 `Assembly-CSharp.dll`; `SSSGame.WorldManager` is the other way round. Missing that reference
 is the first thing to check if the build fails on `TurboBatchRenderer`.
 
+## Issues and pull requests
+
+Bugs: open an [issue](https://github.com/TekWytch/aska-culling-fix/issues) with
+`BepInEx/LogOutput.log` attached — *Reporting a problem* above says which lines matter. Small pull
+requests are welcome; say which game and BepInEx build you tested against, or it cannot be merged.
+
 ## Licence
 
-MIT — the full text is in `LICENSE`, and the source ships on this mod's page as a separate
-download (MIT asks for the source; the plugin itself is distributed as a binary).
-
-File permissions on the mod page are a separate thing from the code licence: the licence
-governs what you can do with the code, the page permissions govern redistribution of the
-release file.
+MIT — full text in `LICENSE`. Releases ship a compiled DLL; the source that produced it is in this
+repository, which is what MIT asks for.
