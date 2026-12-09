@@ -1,0 +1,50 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Type-check only. Compiles the plugin against ASKA's shipped reference
+       assemblies (Cpp2IL DummyDll) plus local BepInEx/Harmony stubs.
+       Not the real build: see ../src/CullingFix.csproj -->
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>Typecheck</AssemblyName>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NoWarn>CS0649;CS0169;CS8632;CS0436</NoWarn>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(CoreDir)' != ''">
+    <Reference Include="$(CoreDir)/*.dll" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="Shim.cs" />
+    <Compile Include="../src/CullingFix.cs" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(CoreLibPath)' != ''">
+    <Reference Include="System.Private.CoreLib">
+      <HintPath>$(CoreLibPath)</HintPath>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp">
+      <HintPath>$(AskaDll)/Assembly-CSharp.dll</HintPath>
+    </Reference>
+    <Reference Include="SandSailorStudio">
+      <HintPath>$(AskaDll)/SandSailorStudio.dll</HintPath>
+    </Reference>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>$(AskaDll)/UnityEngine.CoreModule.dll</HintPath>
+    </Reference>
+    <Reference Include="UnityEngine.InputLegacyModule">
+      <HintPath>$(AskaDll)/UnityEngine.InputLegacyModule.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+</Project>
