@@ -5,8 +5,7 @@ Usage: diagnose_log.py <LogOutput.log>
 
 Prints: plugin version + patch-installed lines, camera census lines,
 the last few telemetry windows, and any patch/load failures. Written so a
-third party (or future me) can hand over one log and get a verdict without
-reading 77 KB of Unity spam.
+bug report can be one log file instead of a screenshot of Unity spam.
 """
 import re
 import sys

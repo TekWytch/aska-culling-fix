@@ -4,8 +4,10 @@ Stops ASKA's renderer from culling shadows and geometry it should keep.
 
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE) [![Release](https://img.shields.io/github/v/release/TekWytch/aska-culling-fix?color=2f855a&label=release)](https://github.com/TekWytch/aska-culling-fix/releases)
 
-> **Status:** 0.1.10 — verified against ASKA 1.0.x. Feature-complete: it does one thing at
-> load and needs nothing after install.
+> **Status:** 0.1.26 — verified against ASKA 1.0.x on Windows and on macOS via CrossOver.
+> Feature-complete: it does one thing at load and needs nothing after install. **It reads no
+> input and claims no keys**, so it can never collide with another mod's keybinds. Switching
+> the fix off is a config edit — `[Fixes] StartEnabled = false` — and a restart.
 
 Two symptoms, one cause:
 
@@ -30,8 +32,9 @@ viewpoint at the camera that is actually rendering.
 
 - **BepInEx 6 (IL2CPP) for ASKA** — installed and confirmed working (the game must launch
   once with it before this plugin can load).
-- ASKA on Windows (Steam).
-- Verified on BepInEx `6.0.0-be.788`, Unity `6000.3.12f1`. Not tested on Linux/Proton or macOS.
+- ASKA on Windows (Steam) or macOS via CrossOver.
+- Verified on BepInEx `6.0.0-be.788`, Unity `6000.3.12f1`, on Windows/Steam and on macOS
+  through CrossOver (Wine). Not tested on native Linux/Proton.
 
 ## Install
 
@@ -55,6 +58,7 @@ Config sections, all optional beyond the defaults:
 | `RestoreShadows` | `true` | Keeps shadow casting enabled on renderers beyond the game's full-quality distance band. |
 | `BindCullingToCamera` | `true` | Re-points the culling viewpoint at the active camera each frame. |
 | `RetargetTurboBatchShadows` | `true` | Builds the batched-vegetation shadow cull from the rendering camera. |
+| `StartEnabled` | `true` | Start with the fix on. `false` launches the untouched game, which is how the before/after screenshots were taken; changing it takes effect on the next launch. |
 
 ### `Tuning`
 
@@ -74,15 +78,10 @@ artefact.
 
 | key | default | what it does |
 |---|---|---|
-| `Enabled` | `false` | Writes a telemetry line once a minute (fps, worst frame, downgrades blocked, batcher counts, shadow range) plus a batcher/camera census. Off by default. |
-| `ProbeHotkey` | *(empty)* | Optional in-game key that dumps live shadow state to the log — shadow distance, sun settings, and every LOD group within 80 m with each level's shadow mode. Empty = disabled. Suggested: `F10`. |
-
-### `Hotkey`
-
-| key | default | what it does |
-|---|---|---|
-| `Enabled` | `false` | Enables the master on/off toggle. Requires legacy `UnityEngine.Input`. |
-| `Key` | `F5` | Key that toggles the fix. |
+| `Enabled` | `false` | Writes a telemetry line once a minute (fps, worst frame, downgrades blocked, batcher counts, shadow range) plus a batcher/camera census. Also runs one shadow-state probe at startup — shadow distance, sun settings, and every LOD group within 80 m with each level's shadow mode. Off by default. |
+| `AutoMarkSeconds` | `60` | Writes a compact state snapshot (camera, sun angle, shadow distance, cascade count, cull counters) every N seconds, so a defect is bracketed in the log without anyone having to press anything. `0` = off. |
+| `DawnRig` | `false` | Pins the sun at `DawnRigElevation` every frame. The defect only shows with a low sun, so this reproduces the geometry on demand instead of waiting for in-game dawn. Screenshot/A-B aid; leave off for normal play. |
+| `DawnRigElevation` | `12` | Sun elevation in degrees for `DawnRig`. Useful range 0–25; `12` matches first light. |
 
 ## Reporting a problem
 
@@ -94,8 +93,12 @@ Turn on `Diagnostics/Enabled`, reproduce it, then send the `BepInEx/LogOutput.lo
 
 If shadows still pop, try in this order: `MinShadowExtendDistance = 500`, then
 `ShadowDrawDistanceScale = 3`, then `ForceLowLodShadows = true`, then
-`ForceAllShadowInstances = true` (confirm the cause only — it's expensive). A `ProbeHotkey`
-press before and after each change shows which number actually moved.
+`ForceAllShadowInstances = true` (confirm the cause only — it's expensive). With
+`Diagnostics/Enabled = true` and `Diagnostics/AutoMarkSeconds = 30`, the log carries a state
+snapshot every 30 s naming the camera, sun angle, shadow distance, cascade count and the cull
+counters — compare those lines before and after each change, and the number that actually moved
+is your answer. (The one-shot startup probe describes the launch frame, which is often before a
+world exists, so treat empty probe values as normal rather than as a failure.)
 
 ## If the log mentions a patch that did not apply
 
@@ -106,6 +109,9 @@ still runs. Include the line in a bug report: it names exactly which part of the
 ## Compatibility
 
 - Client-side only. Nothing is written to world or save data, and no gameplay values are touched.
+- Reads no input and claims no keybinds — it cannot fight another mod over a key. Anything that
+  used to be a key (the on/off switch, the dawn rig, the shadow-state probe) is a config value
+  applied at load.
 - Visual only — it cannot desync a multiplayer session.
 - No game assets are redistributed. The plugin is a Harmony patch set against the game's own
   assemblies.
@@ -124,7 +130,8 @@ dotnet build -c Release -p:BepInExCore=<refs> -p:InteropDir=<refs> -o out/
 ```
 
 Compile against `BepInEx/interop/` — the runtime interop assemblies — not the Cpp2IL
-`DummyDll` set, which is metadata-only and belongs to typechecking.
+`DummyDll` set. DummyDll is metadata-only: it cannot express private fields or some
+property accessors, so a build against it does not prove this plugin compiles.
 
 Note that `SandSailorStudio.Culling.*` lives in `SandSailorStudio.dll`, **not**
 `Assembly-CSharp.dll`; `SSSGame.WorldManager` is the other way round. Missing that reference
