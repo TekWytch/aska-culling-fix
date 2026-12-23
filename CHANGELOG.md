@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.27 — 2026-12-23
+
+Packaging release for the Thunderstore debut. **No behaviour change** — the patch set is the same
+as 0.1.26.
+
+- The generated-code declaration now lives **in the assembly**, as `AssemblyMetadata` attributes
+  `AI_Assisted_Creation` and `AI_Model_Vendor`, so it travels with the DLL instead of only with
+  the README.
+- README documents `Fixes/InactiveKeepsShadows` and `Tuning/InactiveShadowRadius`, which 0.1.26
+  shipped without listing.
+- New icon and a Thunderstore package (`Aelith_Creative-CullingFix`).
+
 ## 0.1.26 — 2026-12-22
 
 First release since 0.1.10: this folds in every fix from the 0.1.11–0.1.25 test builds.

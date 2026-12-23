@@ -42,7 +42,7 @@ namespace AskaCullingFix
 
         // Keep in sync with <Version> in CullingFix.csproj — BepInPlugin requires a
         // const, so it can't be read from the assembly attribute.
-        public const string Version = "0.1.26";
+        public const string Version = "0.1.27";
 
         // Verified in game as the value that stops shadow popping. Also the fallback
         // used when MinShadowExtendDistance is left at 0 (= auto).

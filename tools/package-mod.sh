@@ -35,7 +35,10 @@ if [[ -n "$CONST_VERSION" && "$CONST_VERSION" != "$VERSION" ]]; then
   exit 1
 fi
 
+# The staging step cd's into a temp dir, so a relative --out would be created there and
+# deleted with the trap. Resolve it against the caller's directory first.
 OUT="${OUT:-$HERE/aska-culling-fix-v$VERSION.zip}"
+[[ "$OUT" = /* ]] || OUT="$PWD/$OUT"
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
 

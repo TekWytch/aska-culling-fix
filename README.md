@@ -4,7 +4,9 @@ Stops ASKA's renderer from culling shadows and geometry it should keep.
 
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE) [![Release](https://img.shields.io/github/v/release/TekWytch/aska-culling-fix?color=2f855a&label=release)](https://github.com/TekWytch/aska-culling-fix/releases)
 
-> **Status:** 0.1.26 — verified against ASKA 1.0.x on Windows and on macOS via CrossOver.
+> **Status:** 0.1.27 — verified against ASKA 1.0.x on Windows and on macOS via CrossOver.
+> 0.1.27 is a packaging release: identical behaviour to 0.1.26, plus the generated-code
+> declaration embedded in the assembly.
 > Feature-complete: it does one thing at load and needs nothing after install. **It reads no
 > input and claims no keys**, so it can never collide with another mod's keybinds. Switching
 > the fix off is a config edit — `[Fixes] StartEnabled = false` — and a restart.
@@ -39,7 +41,9 @@ viewpoint at the camera that is actually rendering.
 ## Install
 
 1. Install BepInEx 6 IL2CPP for ASKA if you haven't, and launch the game once so BepInEx
-   generates its folders. Close the game.
+   generates its folders. Close the game. *(Or install through a mod manager — the package is on
+   [Thunderstore](https://thunderstore.io/c/aska/p/Aelith_Creative/CullingFix/), which pulls
+   BepInEx in for you.)*
 2. Copy `AskaCullingFix.dll` into `BepInEx/plugins/`.
 3. Launch. The config file appears at `BepInEx/config/aelithcreative.aska.cullingfix.cfg`
    after the first run — it is created with defaults that already fix the problem, so you
@@ -56,6 +60,7 @@ Config sections, all optional beyond the defaults:
 | key | default | what it does |
 |---|---|---|
 | `RestoreShadows` | `true` | Keeps shadow casting enabled on renderers beyond the game's full-quality distance band. |
+| `InactiveKeepsShadows` | `true` | Keeps a renderer's shadow casting when the culler marks it INACTIVE (camera pans away). Visibility culling is untouched — only the shadow mode is restored. |
 | `BindCullingToCamera` | `true` | Re-points the culling viewpoint at the active camera each frame. |
 | `RetargetTurboBatchShadows` | `true` | Builds the batched-vegetation shadow cull from the rendering camera. |
 | `StartEnabled` | `true` | Start with the fix on. `false` launches the untouched game, which is how the before/after screenshots were taken; changing it takes effect on the next launch. |
@@ -68,6 +73,7 @@ artefact.
 | key | default | what it does |
 |---|---|---|
 | `MinShadowExtendDistance` | `300` | **The fix.** Batcher shadow-caster range in metres. `0` = auto (same as default). Raise only if popping survives at 300; lower it if the shadow cost is too high. |
+| `InactiveShadowRadius` | `120` | Only restores shadow casting for INACTIVE renderers within this many metres — keeps the cost bounded. |
 | `ShadowDrawDistanceScale` | `1` | Multiplier on the batcher's own per-asset `shadowDrawDistance`. Try 2–3 if shadows still drop out at distance. |
 | `ForceLowLodShadows` | `false` | Forces low-LOD tree meshes to keep casting shadows. |
 | `ForceAllShadowInstances` | `false` | Last resort: flags every batched instance as a shadow caster, bypassing the instance cull. Heavy in dense forest — diagnostic only. |
@@ -142,6 +148,17 @@ is the first thing to check if the build fails on `TurboBatchRenderer`.
 Bugs: open an [issue](https://github.com/TekWytch/aska-culling-fix/issues) with
 `BepInEx/LogOutput.log` attached — *Reporting a problem* above says which lines matter. Small pull
 requests are welcome; say which game and BepInEx build you tested against, or it cannot be merged.
+
+## AI disclosure
+
+**The C# and the documentation were written by an AI agent** (Sophia, a Hermes agent) working
+under my continuous direction. My repository, my specification, my in-game testing, and every
+accept/reject decision on a build. That is agent work under direction, not a prompt-to-asset
+generator, and no generated art, audio or game asset ships in the release.
+
+The declaration is also embedded in the assembly itself — `AssemblyMetadata` attributes
+`AI_Assisted_Creation` and `AI_Model_Vendor` in `AskaCullingFix.dll` — so it travels with the
+binary and not only with this file.
 
 ## Licence
 

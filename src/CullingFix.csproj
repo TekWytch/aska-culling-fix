@@ -22,13 +22,23 @@
   <PropertyGroup>
     <TargetFramework>netstandard2.1</TargetFramework>
     <AssemblyName>AskaCullingFix</AssemblyName>
-    <Version>0.1.26</Version>
+    <Version>0.1.27</Version>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <NoWarn>CS0649;CS0169</NoWarn>
     <Deterministic>true</Deterministic>
   </PropertyGroup>
+
+  <!-- Thunderstore's AI rules require that generated code says so IN THE ASSEMBLY, not only in
+       the README: a package whose metadata omits this can be removed. Values are read straight
+       out of the built DLL, so they ship wherever the DLL goes. -->
+  <ItemGroup>
+    <AssemblyMetadata Include="AI_Assisted_Creation"
+                      Value="This assembly was partially or fully created with the assistance of Generative AI (code, refactoring and documentation). Direction, diagnosis, testing and release decisions: Erin Sweeney (Aelith Creative)." />
+    <AssemblyMetadata Include="AI_Model_Vendor"
+                      Value="Nous Research (Hermes agent) - DeepSeek V4.1 Flash" />
+  </ItemGroup>
 
   <PropertyGroup>
     <BepInExCore>$(GameDir)/BepInEx/core</BepInExCore>
